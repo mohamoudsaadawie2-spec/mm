@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Plan</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    margin: 0;
+    padding: 20px;
+    color: white;
+    background: linear-gradient(135deg, #0f172a, #020617, #1e1b4b);
+    background-size: 300% 300%;
+    animation: bgMove 10s ease infinite;
+}
+
+@keyframes bgMove {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #38bdf8;
+    text-shadow: 0 0 10px #38bdf8;
+}
+
+.day {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(12px);
+    border-radius: 15px;
+    padding: 15px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: 0.3s;
+}
+
+.day:hover {
+    transform: scale(1.01);
+    border: 1px solid #38bdf8;
+    box-shadow: 0 0 20px rgba(56,189,248,0.3);
+}
+
+.day h2 {
+    color: #22c55e;
+    margin-bottom: 10px;
+}
+
+.task {
+    display: flex;
+    align-items: center;
+    margin: 8px 0;
+    padding: 6px;
+    border-radius: 8px;
+    transition: 0.2s;
+}
+
+.task:hover {
+    background: rgba(255,255,255,0.05);
+}
+
+.task input {
+    margin-right: 10px;
+    transform: scale(1.2);
+    accent-color: #38bdf8;
+}
+
+.progress {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📅 Study Plan (24 April - 5 May)</h1>
+
+<div id="container"></div>
+
+<script>
+
+const days = [
+["24 April","Microsoft (1)","Microsoft (2)"],
+["25 April","Microsoft (3)","Math (1)"],
+["26 April","C (1)","IoT (1)"],
+["27 April","C (2)","Cyber (1)"],
+["28 April","C (3)","IoT (2)"],
+["29 April","C (4)","Cyber (2)"],
+["30 April","C (5)","IoT (3)"],
+["1 May","C (6)","Cyber (3)"],
+["2 May","C (7)","IoT (4)"],
+["3 May","C (8)","Cyber (4)"],
+["4 May","C (9)","IoT (5)"],
+["5 May","C (10)","Math (2)"]
+];
+
+const container = document.getElementById("container");
+
+days.forEach((day, i) => {
+
+    const div = document.createElement("div");
+    div.className = "day";
+
+    let html = `<h2>${day[0]}</h2>`;
+
+    const tasks = [
+        "🏃 Workout (After Fajr)",
+        "🍳 Eat",
+        `📘 Study 2h: ${day[1]}`,
+        "🎮 Free Time + English Deep Study",
+        `📗 3:00 - 5:00 Study: ${day[2]}`,
+        "🎮 Free Time",
+        "📖 New Lecture (College)",
+        "😴 Sleep"
+    ];
+
+    tasks.forEach((task, j) => {
+        const id = `day${i}_task${j}`;
+        html += `
+        <div class="task">
+            <input type="checkbox" id="${id}">
+            <label for="${id}">${task}</label>
+        </div>`;
+    });
+
+    html += `<div class="progress" id="progress${i}">Progress: 0%</div>`;
+
+    div.innerHTML = html;
+    container.appendChild(div);
+
+    updateProgress(i);
+
+});
+
+document.addEventListener("change", (e) => {
+    localStorage.setItem(e.target.id, e.target.checked);
+    updateAll();
+});
+
+function updateAll() {
+    days.forEach((_, i) => updateProgress(i));
+}
+
+function updateProgress(dayIndex) {
+    let total = 8;
+    let done = 0;
+
+    for(let j=0;j<8;j++){
+        const id = `day${dayIndex}_task${j}`;
+        const el = document.getElementById(id);
+
+        if(localStorage.getItem(id) === "true"){
+            el.checked = true;
+            done++;
+        }
+    }
+
+    let percent = Math.round((done/total)*100);
+    document.getElementById(`progress${dayIndex}`).innerText =
+        `Progress: ${percent}%`;
+}
+
+updateAll();
+
+</script>
+
+</body>
+</html>
